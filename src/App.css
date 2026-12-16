@@ -1,184 +1,847 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* Mobile-first, styled to match Year 1. On wider screens the column
+   stays 600px wide on a navy background, like Year 1 does. */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+#root {
+  --ok-border: #1f8a43;
+  --ok-text: #17602f;
+  --ok-bg: #eaf5ed;
+  --bad: #b3261e;
+
+  max-width: 600px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom));
+  background: var(--slate);
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+.home,
+.puzzle {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 1.5rem;
 }
 
-#next-steps {
+.puzzle {
+  gap: 1rem;
+}
+
+/* Everything except the header bands and the board gets side padding */
+.home > :not(.home__header),
+.puzzle > :not(.puzzle__header):not(.board) {
+  margin-inline: 20px;
+}
+
+/* ── Header bands (like Year 1's sticky header) ───────────── */
+.home__header,
+.puzzle__header {
+  padding: calc(1.1rem + env(safe-area-inset-top)) 20px 1rem;
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.home__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
-  border-top: 1px solid var(--border);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.home__heading {
+  min-width: 0;
+}
+
+/* About button (like Year 1's header buttons) */
+.header-btn {
+  flex: none;
+  margin-top: 0.25rem;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--steel);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.header-btn:active {
+  transform: scale(0.96);
+}
+
+.header-btn:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 2px;
+}
+
+/* ── About pop-up (matches Year 1's About modal) ──────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal {
+  position: relative;
+  width: 77%;
+  max-width: 400px;
+  max-height: 60dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 25px;
+  border-radius: var(--radius);
+  background: var(--steel);
+  color: var(--cream);
+  line-height: 1.5;
   text-align: left;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
+.modal__close {
+  position: absolute;
+  top: 5px;
+  right: 15px;
+  padding: 5px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal__close:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.modal__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 35px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.modal__text {
+  margin: 10px 10px 0;
+  font-size: 14px;
+  white-space: pre-line;
+}
+
+.modal__title + .modal__text {
+  margin-top: 15px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
   }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
+  to {
+    opacity: 1;
   }
 }
 
-#docs {
-  border-right: 1px solid var(--border);
+h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+.subtitle {
+  margin-top: 0.25rem;
+  color: var(--cream);
+  font-size: 0.95rem;
+}
+
+.back {
+  display: block;
+  margin: 0 0 0.35rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ── Gift row ──────────────────────────────────────────────── */
+.gifts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column; /* one equal column per gift, however many there are */
+  grid-auto-columns: 1fr;
+  gap: 12px;
+}
+
+.gifts > li {
+  display: flex;
+}
+
+/* Each gift card is a button that selects that puzzle */
+.gift {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.9rem 0.25rem;
+  border: 4px solid transparent;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-body);
+  text-align: center;
+  cursor: pointer;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition:
+    transform 0.15s ease,
+    outline-color 0.15s ease;
+}
+
+.gift:active {
+  transform: scale(0.97);
+}
+
+/* Selected gift: lifted with a navy ring */
+.gift[aria-pressed='true'] {
+  transform: translateY(-4px);
+  outline-color: var(--navy);
+}
+
+.gift__icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.gift__icon svg {
+  display: block;
+}
+
+.gift__name {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.gift__status {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.gift--locked {
+  background: var(--steel);
+  color: var(--cream);
+}
+
+.gift--locked .gift__icon {
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--cream);
+}
+
+.gift--open {
+  box-shadow: 0 6px 16px rgba(29, 45, 68, 0.3);
+}
+
+/* Solved gifts get Year 1's pulsing white border */
+.gift--solved {
+  border-color: var(--white);
+  animation: whitePulse 2.5s ease-in-out infinite;
+}
+
+.gift--open .gift__icon {
+  background: var(--steel);
+}
+
+@keyframes whitePulse {
+  0%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    border-color: #fff;
+    box-shadow:
+      0 0 20px #fff,
+      inset 0 0 10px rgba(255, 255, 255, 0.3);
   }
 }
 
-#next-steps ul {
+/* ── Main button (like Year 1's white upload button) ──────── */
+.action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.primary {
+  display: flex; /* centers the text when .primary is used on a link */
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  text-decoration: none;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: transform 0.1s ease;
+}
+
+.primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.primary:disabled {
+  background: rgba(255, 255, 255, 0.35);
+  color: var(--navy);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.note {
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+/* ── Countdown ─────────────────────────────────────────────── */
+.countdown {
+  padding: 1.25rem 1rem;
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.countdown__label {
+  color: var(--cream);
+  font-size: 0.95rem;
+}
+
+.countdown__units {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.countdown__unit {
+  display: flex;
+  flex-direction: column;
+}
+
+.countdown__value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.countdown__name {
+  color: var(--cream);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── Acrostic: phrase grid ─────────────────────────────────── */
+
+/* Pinned to the top while the clues scroll underneath */
+.board {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px 20px;
+  background: var(--slate);
+}
+
+.board__card {
+  padding: 12px 10px 10px;
+  border-radius: var(--radius);
+  background: var(--cream);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.phrase {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 12px; /* rows, words */
+}
+
+.phrase__word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.cell {
+  position: relative;
+  width: 26px;
+  height: 34px;
+}
+
+.cell input {
+  width: 100%;
+  height: 100%;
+  padding: 7px 0 0;
+  border: 2px solid rgba(29, 45, 68, 0.3);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: 16px; /* 16px+ stops iPhones from zooming in on focus */
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+  caret-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.cell input:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 2px var(--navy);
+}
+
+/* Small clue letter in the corner of each box */
+.cell__tag {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  z-index: 1;
+  color: var(--steel);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Letters guessed by typing in the grid */
+.cell--guess input {
+  color: var(--steel);
+}
+
+/* Boxes that belong to the clue being worked on */
+.cell--active input {
+  border-color: var(--navy);
+  background: #f4e7bf;
+}
+
+/* Letters revealed by a correct answer */
+.cell--revealed input {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+  animation: reveal 0.35s ease-out;
+}
+
+.cell--revealed .cell__tag {
+  color: var(--cream);
+}
+
+.cell--punct {
+  width: auto;
+  min-width: 8px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 2px;
+  color: var(--navy);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+@keyframes reveal {
+  from {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* One-line hint under the grid */
+.board__hint {
+  margin-top: 10px;
+  min-height: 1.4em;
+  overflow: hidden;
+  color: var(--navy);
+  font-size: 0.85rem;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Acrostic: clue cards ──────────────────────────────────── */
+.clues {
   list-style: none;
   padding: 0;
+  margin-block: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.clue {
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--navy);
+  /* When a clue is focused, keep it below the pinned grid */
+  scroll-margin-top: calc(var(--board-height, 0px) + 12px);
+  transition: box-shadow 0.15s ease;
+}
+
+.clue--active {
+  box-shadow: 0 0 0 3px var(--navy);
+}
+
+.clue__question {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.clue__label {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.clue__row {
   display: flex;
   gap: 8px;
-  margin: 32px 0 0;
+  margin-top: 10px;
+}
 
-  .logo {
-    height: 18px;
+.clue__input {
+  flex: 1;
+  min-width: 0;
+  height: 2.9rem;
+  padding: 0 0.85rem;
+  border: 3px solid rgba(29, 45, 68, 0.25);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--font-body);
+  font-size: 1.05rem; /* above 16px, so no iPhone zoom */
+  font-weight: 700;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.clue__input::placeholder {
+  color: #6e7480;
+  font-weight: 500;
+}
+
+.clue__input:focus {
+  outline: none;
+  border-color: var(--navy);
+}
+
+.clue--correct .clue__input {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.clue--wrong .clue__input,
+.clue--wrong .clue__input:focus {
+  border-color: var(--bad);
+  animation: shake 0.3s ease;
+}
+
+.clue__check {
+  flex: none;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.clue__check:active {
+  transform: scale(0.97);
+}
+
+/* Photo button that appears next to a solved clue */
+.clue__photo {
+  flex: none;
+  width: 2.9rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  color: var(--white);
+  cursor: pointer;
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.clue__photo:active {
+  transform: scale(0.95);
+}
+
+.clue__photo svg {
+  display: block;
+}
+
+/* ── Photo lightbox ────────────────────────────────────────── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(60px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: rgba(10, 16, 26, 0.88);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.lightbox__figure {
+  margin: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* White border like Year 1's photos */
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: 72dvh;
+  border: 4px solid var(--white);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.25s ease,
+    transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.lightbox__img--loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lightbox__caption {
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lightbox__status {
+  color: var(--cream);
+  font-weight: 700;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--white);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clue__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.clue__length {
+  color: var(--steel);
+}
+
+.clue--correct .clue__status {
+  color: var(--ok-text);
+}
+
+.clue--wrong .clue__status {
+  color: var(--bad);
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
   }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
+  25% {
+    transform: translateX(-4px);
   }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
+  75% {
+    transform: translateX(4px);
   }
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
+/* ── Congratulations page ──────────────────────────────────── */
+.message-card {
+  padding: 1.5rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--cream);
+  color: var(--navy);
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.message-card__eyebrow {
+  color: var(--steel);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.message-card__title {
+  margin: 0.35rem 0 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.message-card__text {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  white-space: pre-line; /* keeps single line breaks from your message */
+}
+
+.message-card__text + .message-card__text {
+  margin-top: 0.85rem;
+}
+
+/* Year 1's pop-in animation */
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-.ticks {
-  position: relative;
-  width: 100%;
+.text-link {
+  align-self: center;
+  padding: 0.5rem;
+  color: var(--ink);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+/* Testing-only skip button (hidden on the published site) */
+.dev-skip {
+  align-self: center;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Focus rings & motion ──────────────────────────────────── */
+.gift:focus-visible,
+.primary:focus-visible,
+.clue__check:focus-visible,
+.clue__photo:focus-visible,
+.dev-skip:focus-visible,
+.text-link:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+.back:focus-visible,
+.lightbox__close:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift--solved,
+  .message-card,
+  .modal-overlay,
+  .modal,
+  .lightbox,
+  .clue__photo,
+  .cell--revealed input,
+  .clue--wrong .clue__input {
+    animation: none;
+  }
+}
+
+/* ── Larger screens ────────────────────────────────────────── */
+@media (min-width: 600px) {
+  h1 {
+    font-size: 2rem;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+  .cell {
+    width: 30px;
+    height: 38px;
   }
 }
